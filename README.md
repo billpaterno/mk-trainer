@@ -1,0 +1,2 @@
+# mk-trainer
+Mage Knight
