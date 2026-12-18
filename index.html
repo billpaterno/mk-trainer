@@ -880,7 +880,9 @@ const hexAt=p=>S.hx[K(p.q,p.r)];
 const alive=h=>h.en.some(e=>!e.dead);
 const costOf=h=>{if(S.noHill&&(h.t==='H'||h.t==='M')&&h.f!=='city')return null;if(h.f==='city')return 2;const t=TER[h.t],ts=S.terrSet&&S.terrSet[h.t];if(t.d==null){if(h.t==='M'&&S.mtnSafe&&ts==null)return 5;return ts!=null?ts:null}if(h.t==='F'&&!S.day&&S.sunNight&&ts==null)return Math.min(3,(S.terrRed&&S.terrRed.F)?Math.max(S.terrRed.F.min,3-S.terrRed.F.n):3);if(h.t==='D'&&S.day&&S.darkDay&&ts==null)return 3;if(ts!=null)return Math.min(ts,S.day?t.d:t.nt);let c=S.day?t.d:t.nt;const tr=S.terrRed&&S.terrRed[h.t];if(tr&&c>tr.min)c=Math.max(tr.min,c-tr.n);const r=(S.terrDisc&&S.terrDisc[h.t])||0;return c>2?Math.max(2,c-r):c};
 const blank=()=>{const z=()=>({phys:0,fire:0,ice:0,cold:0});return{ranged:z(),siege:z(),melee:z(),block:z(),move:0}};
-function log(m){S.log.unshift(m);if(S.log.length>60)S.log.length=60}
+const YOUV={has:'have',is:'are',was:'were'};
+function youFix(m){return typeof m==='string'?m.replace(/\bYou (announces|attacks|backtracks|buys|discards|enters|gains|has|holds|ignores|loses|rests|reveals|takes|is|was|draws|plays|moves|pays|recruits|uses|gets|chooses|picks|spends|levels|ends|starts|wins|reaches|throws|heals|conquers|explores|flips|keeps|returns|claims|learns|defeats|blocks|assigns|burns)\b/g,(x,v)=>'You '+(YOUV[v]||(/(ch|sh|ss|x)es$/.test(v)?v.slice(0,-2):v.slice(0,-1)))):m}
+function log(m){m=youFix(m);S.log.unshift(m);if(S.log.length>60)S.log.length=60}
 function gainWound(){S.woundsTurn=(S.woundsTurn||0)+1;const R=S.rush;if(R&&R.thr){R.thr=false;S.woundsTurn--;log('Rush of Adrenaline: the Wound is thrown away and you draw a card.');draw(1);return}S.hand.push(mk('wound'));if(R&&R.n>0){R.n--;if(draw(1))log('Rush of Adrenaline: you draw a card.')}}
 function draw(n){let k=0;for(let i=0;i<n&&S.deck.length;i++){S.hand.push(S.deck.pop());k++}return k}
 function pushUndo(){sync();undo.push(JSON.stringify(S));if(undo.length>30)undo.shift()}
