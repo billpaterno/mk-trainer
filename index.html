@@ -2415,7 +2415,7 @@ function renderPending(){
  if(p.t==='lvsk'){lvskModal(p);return}
  if(p.t==='offer'){const o=p.w==='aa'?S.aaOffer:S.spOffer;if(!o.length){S.pend.shift();return render()}
   modal(p.why,'<p>Your choice goes on top of your deed deck; the offer refills.</p>',o.map(id=>({l:`${pcImg(id)}${esc(cd(id).n)} <span class="small">(${cd(id).c})</span><small>${esc(fmt(cd(id).b))} · ${cd(id).role==='spell'?'strong':'powered'}: ${esc(fmt(cd(id).p))}</small>`,fn:()=>act('poffer',id)})),false)}
- if(p.t==='artifact')modal('Artifact reward',`<p>You drew ${p.cards.length} artifacts. Pick the one to put back at the bottom of the artifact deck; you keep the other${p.cards.length>2?'s':''} on top of your deed deck.</p>`,p.cards.map(id=>({l:`${pcImg(id)}Put back ${esc(cd(id).n)}<small>${esc(fmt(cd(id).b))}</small>`,fn:()=>act('partifact',id)})),false)}
+ if(p.t==='artifact')modal('Artifact reward',`<p>You drew ${p.cards.length} artifacts. Pick the one to <b>keep</b>: it goes on top of your deed deck, and the other goes to the bottom of the artifact deck.</p>`,p.cards.map(id=>({l:`${pcImg(id)}Keep ${esc(cd(id).n)}<small>${esc(fmt(cd(id).b))}</small>`,fn:()=>act('partifact',p.cards.find(x=>x!==id))})),false)}
 let selSet=[];
 function selectModal(title,text,cards,validate,done,pre=[]){selSet=pre.slice();const body=()=>`<p>${text}</p><div class="selgrid">${cards.map(c=>cardHTML(c,false,selSet.includes(c.u)?' picked':'').replace('<button ',`<button data-tg="${c.u}" `)).join('')}</div><p class="small" id="selErr">${esc(validate(selSet))}</p>`;
  modal(title,body(),[{l:'Confirm',cls:'pri',keep:true,fn:()=>{const e=validate(selSet);if(e){$('#selErr').textContent=e;return false}done(selSet.slice())}}],!S.eot);
