@@ -3064,7 +3064,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if
  if(k==='new'){if(S&&!S.over&&!endShown)return modal('Start a new game?','<p>Your current game will be lost. This can’t be undone.</p>',[{l:'Start a new game',cls:'pri',fn:()=>pickHero()},{l:'Keep playing',fn:()=>{}}],false);return pickHero()}
  if(k==='layout'){let on=false;try{on=localStorage.getItem('swf-layout')==='table';localStorage.setItem('swf-layout',on?'classic':'table')}catch(e){}applyLayout();return render()}
  if(!S)return;
- if(k==='end')act('eot');if(k==='round')act('announce');if(k==='undo')act('undo');
+ if(k==='end')modal('End your turn?','<p>Ending your turn can’t be undone.</p>',[{l:'End turn',cls:'pri',fn:()=>act('eot')}],true);if(k==='round')act('announce');if(k==='undo')act('undo');
  if(k==='rest'){if(!isMyTurn())return toast('Wait for your turn.');bindTo(mySeat());startRest();bindTo(S.cur)}
  if(k==='adjustall')return openAdjust();
  if(k==='tac')act('tacact',a.dataset.k);if(k==='ubanner')act('ubanner',+a.dataset.i,a.dataset.k);if(k==='tpcancel')act('tpcancel');if(k==='uheal')act('uheal',+a.dataset.i,+a.dataset.c);if(k==='recruit')act('recruit',a.dataset.id);if(k==='uact')act('uact',+a.dataset.i,+a.dataset.n);
