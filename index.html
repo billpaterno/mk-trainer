@@ -1237,7 +1237,7 @@ function clickHex(k,ch){
  if(h.roam&&alive(h)){
   if(S.action)return toast('You have already taken your action this turn.');
   if(S.rested)return toast('You can’t start combat on a turn you rest.');
-  if(S.pool.move>0&&ch!=='go'){const e0=en(h.en.find(x=>!x.dead).id);return modal('Challenge '+e0.n+'?',`<p>You fight it from where you stand: you can’t move onto a space with a rampaging enemy, and you stay put after the fight. Challenging is your action, so your remaining <strong>${S.pool.move} Move</strong> will be lost.</p>`,[{l:'Challenge',cls:'pri',fn:()=>act('hex',k,'go')},{l:'Not yet',fn:()=>{}}],false)}
+  if(ch!=='go'){const e0=en(h.en.find(x=>!x.dead).id);return modal('Challenge '+e0.n+'?',`<p>You fight it from where you stand: you can’t move onto a space with a rampaging enemy, and you stay put after the fight. Challenging is your action${S.pool.move>0?`, so your remaining <strong>${S.pool.move} Move</strong> will be lost`:''}. Once combat starts you can’t take it back.</p>`,[{l:'Challenge',cls:'pri',fn:()=>act('hex',k,'go')},{l:'Not yet',fn:()=>{}}],false)}
   const e=en(h.en.find(x=>!x.dead).id),wl=wallB(here,h);sync();const pre=JSON.stringify(S);log(`Challenged the ${esc(e.n)}${wl?' across a wall: it counts as fortified':''}.`);startCombat('roam',[{k,fort:wl?1:0}],'Battle: '+e.n);return render();
  }
  if(S.action)return toast('Movement must come before your action.');
@@ -1247,6 +1247,7 @@ function clickHex(k,ch){
  cost+=wl;if(S.pool.move<cost)return toast(`Entering this space costs ${cost} Move${wl?' (+1 for crossing the wall)':''} — you have ${S.pool.move}.`);
  const foeKeep=h.f==='keep'&&h.owner!=null&&h.owner!==BI&&GM()==='comp';
  if(foeKeep&&S.players[h.owner].hero.q===h.q&&S.players[h.owner].hero.r===h.r)return toast('Its owner is inside: player vs player combat isn’t in the game yet.');
+ if(!ch&&((FORT.includes(h.f)&&!h.conq&&alive(h))||foeKeep))return modal(`Assault the ${FEAT[h.f].toLowerCase()}?`,`<p>Moving here costs ${cost} Move and starts an assault: you lose 1 Reputation and must fight its defenders${wl?' (doubly fortified, across a wall)':''}. Once combat starts you can’t take it back.</p>`,[{l:'Assault',cls:'pri',fn:()=>act('hex',k,'go')},{l:'Not yet',fn:()=>{}}],false);
  pushUndo();S.pool.move-=cost;S.prev={q:here.q,r:here.r};S.path.push({q:here.q,r:here.r});S.hero={q:h.q,r:h.r};S.moved=true;
  if(h.ruin&&!h.ruin.up){h.ruin.up=true;log('The Ancient Ruins token is revealed.')}
  if(S.harvest>0&&!S.harvestOff&&harvestable().length)S.pend.push({t:'harvest'});
