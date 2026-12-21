@@ -306,7 +306,21 @@ i.trm.dotm,i.matmk.dotm{width:14px;height:14px;border-radius:50%;border:2px soli
 .mapdice .dnote{max-width:240px;font-size:12px;line-height:1.3;margin:0 0 6px}
 /* swapped: dice bottom-right, location panel bottom-left; dice 30% larger */
 #mapwrap .mapdice{left:auto;right:10px}
-#mapwrap .here{right:auto;left:10px}
+#mapwrap .here{right:auto;left:40px}
+#mapwrap .here .rechead{margin-top:8px}
+#mapwrap .here .recnote{font-size:12px;line-height:1.35;opacity:.92}
+#mapwrap .here .recnote .bondico{width:18px;height:16px;margin-right:5px}
+.reclist{display:grid;gap:5px;margin-top:4px}
+.recrow{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07)}
+.recrow:hover{border-color:rgba(255,255,255,.22)}
+.recimg{width:30px;height:42px;object-fit:cover;border-radius:3px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.recn{flex:1;min-width:0;font-size:13px;line-height:1.2}
+.recn b{display:block;overflow-wrap:anywhere}
+.recn small{display:block;font-size:11px;opacity:.75}
+.recbtns{display:flex;gap:4px;flex:none}
+#mapwrap .here .btn.rb{margin:0;min-height:28px;padding:2px 8px;font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center}
+#mapwrap .here .btn.rb .bondico{width:18px;height:16px;margin-right:4px;vertical-align:0}
+#mapwrap .here.hasbg p.small{opacity:1;color:#e9dfcf}
 .mapdice .die{width:60px;height:60px;border-radius:13px;background-size:39px,auto}
 .mapdice .dice{gap:10px}
 .mapdice .dnote{max-width:none;width:0;min-width:100%}
@@ -6623,9 +6637,10 @@ function renderHere(){const h=hexAt(S.hero);let s=`<h3>${h.f?FEAT[h.f]:TER[h.t].
  else if(h.f==='portal')s+='<p>Your journey begins here.</p>';
  else s+='<p>Neighbouring spaces show their Move cost.</p>';
  {const per=h.f==='village'?3:h.f==='monastery'&&!h.burned?2:0;if(per)US().forEach((u,i)=>{if(u.wounds)s+=`<button class="btn" data-a="uheal" data-i="${i}" data-c="${per}" ${dis}>Heal ${esc(ucd(u).n)} — ${per*(ucd(u).lvl||1)} Influence</button>`})}
- {const rec=(S.uOffer||[]).filter(id=>canRecruitHere(cd(id)));if(rec.length){s+=`<p>Recruit Units here (command ${US().length}/${S.cmd}).${S.udisc?` Next recruit −${S.udisc.n}.`:''}</p>`+rec.map(id=>{const d=cd(id),sp=d.rspec,m=repMod()||0,adj=(sp==='thugs'||sp==='heroes')&&!S.recSpec?(sp==='thugs'?-2*m:m):0,c=Math.max(0,recCost(d)-adj);const A=Math.abs(m),bs=Math.max(0,recCost(d)),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),pr=sp==='thugs'?bs+m:bs-2*m,why=!adj?'':`${bs} ${sp==='thugs'?sg(m):sg(-2*m)} for your Reputation${sp==='heroes'?' (counted double)':''}. Your ${sg(m)} Reputation ${m>0?'bonus':'penalty'} to Influence doesn’t apply when recruiting ${sp==='thugs'?'Thugs':'Heroes'}.`;const price=adj?Math.max(0,pr):c,zi=d.img?`data-zimg="${d.img}"`:'',wy=why?`<small style="display:block;font-weight:400;opacity:.8">${why.trim()}</small>`:'';
-   if(bondsFree()&&!S.noRec){const regFull=US().filter(u=>!u.bond).length>=S.cmd-1;return`<div class="recpair"><button class="btn recbond" data-a="recruit" data-mode="bond" data-id="${esc(id)}" ${zi} ${dis}>${bondIco()}Recruit ${esc(d.n)} under Bonds — ${Math.max(0,price-5)} Influence<small style="display:block;font-weight:400;opacity:.8">5 less · can be used anywhere · can’t be disbanded</small>${wy}</button><button class="btn" data-a="recruit" data-mode="norm" data-id="${esc(id)}" ${zi} ${dis}>Recruit ${esc(d.n)} normally — ${price} Influence${regFull?'<small style="display:block;font-weight:400;opacity:.8">Your regular Command tokens are full: you’d disband a Unit</small>':''}${wy}</button></div>`}
-   return`<button class="btn" data-a="recruit" data-id="${esc(id)}" ${zi} ${dis}>Recruit ${esc(d.n)} — ${price} Influence${wy}</button>`}).join('')}}
+ {const rec=(S.uOffer||[]).filter(id=>canRecruitHere(cd(id)));if(rec.length){const bo=bondsFree()&&!S.noRec,regFull=bo&&US().filter(u=>!u.bond).length>=S.cmd-1;s+=`<p class="rechead"><b>Recruit Units</b> · command ${US().length}/${S.cmd} · prices in Influence${S.udisc?` · next recruit −${S.udisc.n}`:''}</p>${bo?`<p class="recnote">${bondIco()}Bonds slot open: a Unit recruited <b>under Bonds</b> costs 5 less, can be used anywhere and can’t be disbanded.${regFull?' Your regular Command tokens are full, so recruiting normally means disbanding a Unit.':''}</p>`:''}<div class="reclist">`+rec.map(id=>{const d=cd(id),sp=d.rspec,m=repMod()||0,adj=(sp==='thugs'||sp==='heroes')&&!S.recSpec?(sp==='thugs'?-2*m:m):0,c=Math.max(0,recCost(d)-adj);const A=Math.abs(m),bs=Math.max(0,recCost(d)),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v),pr=sp==='thugs'?bs+m:bs-2*m,why=!adj?'':`${bs} ${sp==='thugs'?sg(m):sg(-2*m)} for your Reputation${sp==='heroes'?' (counted double)':''}. Your ${sg(m)} Reputation ${m>0?'bonus':'penalty'} to Influence doesn’t apply when recruiting ${sp==='thugs'?'Thugs':'Heroes'}.`;const price=adj?Math.max(0,pr):c,zi=d.img?`data-zimg="${d.img}"`:'',wy=why?`<small style="display:block;font-weight:400;opacity:.8">${why.trim()}</small>`:'';
+   const short=adj?`${bs} ${sp==='thugs'?sg(m):sg(-2*m)} for Reputation`:'';
+   const btns=bo?`<button class="btn recbond rb" data-a="recruit" data-mode="bond" data-id="${esc(id)}" ${dis} title="Recruit under Bonds of Loyalty">${bondIco()}${Math.max(0,price-5)}</button><button class="btn rb" data-a="recruit" data-mode="norm" data-id="${esc(id)}" ${dis} title="Recruit normally">Normal ${price}</button>`:`<button class="btn rb" data-a="recruit" data-id="${esc(id)}" ${dis}>Recruit ${price}</button>`;
+   return`<div class="recrow" ${zi} ${why?`title="${esc(why.trim())}"`:''}>${d.img?`<img class="recimg" src="${d.img}" alt="">`:''}<div class="recn"><b>${esc(d.n)}</b>${short?`<small>${short}</small>`:''}</div><div class="recbtns">${btns}</div></div>`}).join('')+'</div>'}}
  if(why&&['village','monastery'].includes(h.f)||(h.f==='tower'&&h.conq&&why))s+=`<p class="small">${why}</p>`;
  const el=$('#here');el.hidden=false;{const sk=h.f==='laby'?'maze':h.f&&SITEBG[h.f]?h.f:(TERRBG[h.t]||'field'),bg=LIB.rules&&LIB.rules.hereBg&&(siteBgUrl(sk,!S.day)||siteBgUrl('field',!S.day));if(bg){el.style.setProperty('--hbg',`url('${bg}')`);el.classList.add('hasbg')}else{el.style.removeProperty('--hbg');el.classList.remove('hasbg')}}const key=K(h.q,h.r);if(el.dataset.at!==key){el.dataset.at=key;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}el.innerHTML=s}
 const TERRBG={P:'plains',H:'hills',F:'forest',W:'wasteland',D:'desert',S:'swamp'};const SITEBG={plains:'Plains',hills:'Hills',forest:'Forest',wasteland:'Wasteland',desert:'Desert',swamp:'Swamp',field:'Any open country (fallback)',keep:'Keep',tower:'Mage tower',city:'City',dungeon:'Dungeon',tomb:'Tomb',den:'Monster den',spawn:'Spawning grounds',ruins:'Ancient Ruins',maze:'Maze and Labyrinth',monastery:'Monastery',portal:'Portal'};
